@@ -20,15 +20,30 @@ toggle.addEventListener("click", () => setMenu(!nav.classList.contains("open")))
 nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
 // ===== Reveal on scroll + stat counters =====
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const animateCount = (el) => {
   const target = Number(el.dataset.count);
+  const suffix = el.dataset.suffix || "";
+  const decimals = Number(el.dataset.decimals || 0);
+  const fmt = (val) =>
+    val.toLocaleString("en-IN", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }) + suffix;
+
+  if (prefersReducedMotion) {
+    el.textContent = fmt(target);
+    return;
+  }
+
   const duration = 1400;
   const start = performance.now();
   const step = (now) => {
     const p = Math.min((now - start) / duration, 1);
     const eased = 1 - Math.pow(1 - p, 3);
-    el.textContent = Math.round(target * eased).toLocaleString("en-IN");
+    el.textContent = fmt(decimals ? target * eased : Math.round(target * eased));
     if (p < 1) requestAnimationFrame(step);
+    else el.textContent = fmt(target);
   };
   requestAnimationFrame(step);
 };
